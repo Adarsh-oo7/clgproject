@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - VacciCare Paediatric Vaccination Tracker{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        padding: 60px 0;
+        animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Feature Cards */
+    .feature-card {
+        border: none;
+        border-radius: 20px;
+        padding: 2rem;
+        height: 100%;
+        background: white;
+        transition: all 0.4s ease;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        animation: cardSlideUp 0.6s ease-out backwards;
+    }
+    
+    .feature-card:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card:nth-child(2) { animation-delay: 0.2s; }
+    .feature-card:nth-child(3) { animation-delay: 0.3s; }
+    .feature-card:nth-child(4) { animation-delay: 0.4s; }
+    
+    @keyframes cardSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(30, 136, 229, 0.25);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    .icon-blue {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        color: #1e88e5;
+    }
+    
+    .icon-green {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        color: #4caf50;
+    }
+    
+    .icon-orange {
+        background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        color: #ff9800;
+    }
+    
+    .icon-purple {
+        background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+        color: #9c27b0;
+    }
+    
+    /* Hero Title */
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: #666;
+        line-height: 1.8;
+    }
+    
+    /* CTA Button */
+    .cta-button {
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .cta-button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .cta-button:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 80px 0;
+        margin-top: 100px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stats-section::before {
+        content: '⚕';
+        position: absolute;
+        font-size: 15rem;
+        opacity: 0.05;
+        right: -3rem;
+        top: -3rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 2rem;
+        animation: fadeInUp 0.8s ease-out backwards;
+    }
+    
+    .stat-item:nth-child(1) { animation-delay: 0.1s; }
+    .stat-item:nth-child(2) { animation-delay: 0.2s; }
+    .stat-item:nth-child(3) { animation-delay: 0.3s; }
+    .stat-item:nth-child(4) { animation-delay: 0.4s; }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-item:hover .stat-number {
+        transform: scale(1.1);
+        color: #ffc107;
+    }
+    
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    /* How It Works */
+    .how-it-works-section {
+        margin-top: 80px;
+        margin-bottom: 80px;
+    }
+    
+    .step-card {
+        text-center;
+        padding: 2rem;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.8s ease-out backwards;
+    }
+    
+    .step-card:nth-child(1) { animation-delay: 0.1s; }
+    .step-card:nth-child(2) { animation-delay: 0.2s; }
+    .step-card:nth-child(3) { animation-delay: 0.3s; }
+    .step-card:nth-child(4) { animation-delay: 0.4s; }
+    
+    .step-card:hover {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        transform: translateY(-10px);
+    }
+    
+    .step-number {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .step-card:hover .step-number {
+        transform: scale(1.15) rotate(360deg);
+    }
+    
+    /* Benefits List */
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        animation: slideInLeft 0.6s ease-out backwards;
+    }
+    
+    .benefit-item:nth-child(1) { animation-delay: 0.1s; }
+    .benefit-item:nth-child(2) { animation-delay: 0.2s; }
+    .benefit-item:nth-child(3) { animation-delay: 0.3s; }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .benefit-item i {
+        font-size: 1.5rem;
+        color: #4caf50;
+        margin-right: 1rem;
+    }
+    
+    /* Final CTA Section */
+    .final-cta-section {
+        text-align: center;
+        padding: 80px 0;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        animation: fadeInUp 0.8s ease-out 0.6s backwards;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="row align-items-center">
+        <div class="col-lg-6 mb-5 mb-lg-0">
+            <div class="badge bg-primary bg-gradient mb-3 px-3 py-2">
+                <i class="bi bi-shield-check-fill"></i> Trusted Healthcare Solution
+            </div>
+            
+            <h1 class="hero-title">
+                Keep Your Child's Vaccinations on Track
+            </h1>
+            
+            <p class="hero-subtitle mb-5">
+                Smart vaccination management system for parents and healthcare providers. 
+                Never miss an immunization with automated schedules, reminders, and digital records.
+            </p>
+            
+            <div class="d-flex gap-3 flex-wrap mb-5">
+                <div class="benefit-item">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <span class="fw-500">Automated Scheduling</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <span class="fw-500">Digital Certificates</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <span class="fw-500">Hospital Booking</span>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="{% url 'accounts:register_parent' %}" class="btn btn-primary btn-lg cta-button">
+                    Get Started Free <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg cta-button">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                </a>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon icon-blue">
+                            <i class="bi bi-calendar-check-fill"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Smart Scheduling</h5>
+                        <p class="text-muted mb-0">Automatically generates vaccination schedules based on your child's age</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon icon-green">
+                            <i class="bi bi-bell-fill"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Timely Reminders</h5>
+                        <p class="text-muted mb-0">Get SMS & email notifications before vaccination dates</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon icon-orange">
+                            <i class="bi bi-hospital-fill"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Book Appointments</h5>
+                        <p class="text-muted mb-0">Schedule appointments at verified hospitals and clinics</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon icon-purple">
+                            <i class="bi bi-file-earmark-medical-fill"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Digital Records</h5>
+                        <p class="text-muted mb-0">Secure cloud storage for all vaccination certificates</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="how-it-works-section">
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">How It Works</h2>
+            <p class="lead text-muted">Simple steps to get started with VacciCare</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="step-card">
+                <div class="step-number bg-primary bg-gradient mb-3">1</div>
+                <h5 class="fw-bold mt-3">Register</h5>
+                <p class="text-muted">Create your free account as a parent or healthcare provider</p>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="step-card">
+                <div class="step-number bg-success bg-gradient mb-3">2</div>
+                <h5 class="fw-bold mt-3">Add Child</h5>
+                <p class="text-muted">Add your child's information and medical history</p>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="step-card">
+                <div class="step-number bg-info bg-gradient mb-3">3</div>
+                <h5 class="fw-bold mt-3">View Schedule</h5>
+                <p class="text-muted">Get auto-generated vaccination schedule instantly</p>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="step-card">
+                <div class="step-number bg-warning bg-gradient mb-3">4</div>
+                <h5 class="fw-bold mt-3">Book & Track</h5>
+                <p class="text-muted">Book appointments and track vaccination progress</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">
+                        <i class="bi bi-people-fill"></i> 1000+
+                    </div>
+                    <div class="stat-label">Happy Parents</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">
+                        <i class="bi bi-hospital-fill"></i> 50+
+                    </div>
+                    <div class="stat-label">Partner Hospitals</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">
+                        <i class="bi bi-shield-check-fill"></i> 5000+
+                    </div>
+                    <div class="stat-label">Vaccinations Tracked</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">
+                        <i class="bi bi-star-fill"></i> 4.9
+                    </div>
+                    <div class="stat-label">Average Rating</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Final CTA Section -->
+<div class="final-cta-section">
+    <h2 class="display-6 fw-bold mb-3">Ready to Get Started?</h2>
+    <p class="lead text-muted mb-4">Join thousands of parents protecting their children's health</p>
+    <a href="{% url 'accounts:register_parent' %}" class="btn btn-primary btn-lg cta-button">
+        Create Free Account <i class="bi bi-arrow-right ms-2"></i>
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - VacciCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Animated Background */
+    .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 60px 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Floating Shapes Animation */
+    .login-wrapper::before,
+    .login-wrapper::after {
+        content: '';
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 20s infinite ease-in-out;
+    }
+    
+    .login-wrapper::before {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        left: -150px;
+        animation-delay: 0s;
+    }
+    
+    .login-wrapper::after {
+        width: 400px;
+        height: 400px;
+        bottom: -200px;
+        right: -200px;
+        animation-delay: 3s;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-50px) rotate(180deg); }
+    }
+    
+    /* Main Card Animation */
+    .login-card {
+        border: none;
+        border-radius: 25px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+        animation: slideUp 0.8s ease-out;
+        position: relative;
+        z-index: 1;
+        backdrop-filter: blur(10px);
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Header with Pulse Animation */
+    .login-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .login-header::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: ripple 3s infinite;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    @keyframes ripple {
+        0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+        100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+    }
+    
+    .login-header i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        animation: bounce 2s infinite;
+        position: relative;
+        z-index: 1;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .login-header h2 {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Body Styling */
+    .login-body {
+        padding: 3rem;
+        background: white;
+    }
+    
+    /* Animated Form Controls */
+    .form-group {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+    
+    .form-control {
+        padding: 14px 15px 14px 45px;
+        border-radius: 12px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 10px;
+        display: block;
+        transition: all 0.3s ease;
+    }
+    
+    .form-icon {
+        position: absolute;
+        left: 15px;
+        top: 45px;
+        color: #667eea;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus + .form-icon {
+        color: #764ba2;
+        transform: scale(1.1);
+    }
+    
+    /* Animated Button */
+    .btn-login {
+        padding: 15px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-login:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+    }
+    
+    .btn-login:active {
+        transform: translateY(-1px);
+    }
+    
+    /* Password Toggle Animation */
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 45px;
+        cursor: pointer;
+        color: #999;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    
+    .password-toggle:hover {
+        color: #667eea;
+        transform: scale(1.2);
+    }
+    
+    /* Divider Animation */
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 1.5rem 0;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+    
+    .divider:hover::before,
+    .divider:hover::after {
+        border-color: #667eea;
+    }
+    
+    .divider span {
+        padding: 0 1rem;
+        color: #999;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    /* Register Link */
+    .register-link {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 0 0 25px 25px;
+        transition: all 0.3s ease;
+    }
+    
+    .register-link:hover {
+        background: linear-gradient(135deg, #e0e5ec 0%, #b8c6db 100%);
+    }
+    
+    /* Info Text Animation */
+    .info-text {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #667eea;
+        animation: slideRight 0.8s ease-out;
+    }
+    
+    @keyframes slideRight {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    /* Badge Animation */
+    .badge {
+        transition: all 0.3s ease;
+        cursor: default;
+    }
+    
+    .badge:hover {
+        transform: translateY(-3px) scale(1.1);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    /* Info Cards Animation */
+    .info-card {
+        transition: all 0.4s ease;
+        border: none;
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .info-card:hover {
+        transform: translateY(-10px) rotate(2deg);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    
+    .info-card i {
+        transition: all 0.3s ease;
+    }
+    
+    .info-card:hover i {
+        transform: scale(1.2) rotate(360deg);
+    }
+    
+    /* Checkbox Animation */
+    .form-check-input {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+        transform: scale(1.1);
+    }
+    
+    /* Link Hover Effect */
+    a {
+        transition: all 0.3s ease;
+    }
+    
+    a:hover {
+        transform: translateX(5px);
+    }
+    
+    /* Loading Spinner */
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .spinner-border {
+        animation: spin 0.8s linear infinite;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .login-header i {
+            font-size: 2.5rem;
+        }
+        
+        .login-body {
+            padding: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="login-card">
+                    <!-- Header -->
+                    <div class="login-header">
+                        <i class="bi bi-shield-plus-fill"></i>
+                        <h2 class="mb-0">Welcome Back!</h2>
+                        <p class="mb-0 mt-2 opacity-75">Login to manage your child's vaccinations</p>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="login-body">
+                        <!-- Info Alert -->
+                        <div class="info-text">
+                            <small>
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                <strong>Demo Credentials:</strong> Use your registered username and password
+                            </small>
+                        </div>
+                        
+                        <form method="post" id="loginForm">
+                            {% csrf_token %}
+                            
+                            <div class="form-group position-relative mb-4">
+                                <label for="username" class="form-label">Username</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control form-control-lg" 
+                                    id="username" 
+                                    name="username" 
+                                    placeholder="Enter your username"
+                                    required
+                                    autofocus
+                                >
+                                <i class="bi bi-person-fill form-icon"></i>
+                            </div>
+                            
+                            <div class="form-group position-relative mb-4">
+                                <label for="password" class="form-label">Password</label>
+                                <input 
+                                    type="password" 
+                                    class="form-control form-control-lg" 
+                                    id="password" 
+                                    name="password" 
+                                    placeholder="Enter your password"
+                                    required
+                                >
+                                <i class="bi bi-lock-fill form-icon"></i>
+                                <i class="bi bi-eye password-toggle" id="togglePassword"></i>
+                            </div>
+                            
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe">
+                                    Remember me
+                                </label>
+                            </div>
+                            
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-primary btn-lg btn-login">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Login to Account
+                                </button>
+                            </div>
+                            
+                            <div class="text-center">
+                                <a href="#" class="text-decoration-none text-muted">
+                                    <small>Forgot your password?</small>
+                                </a>
+                            </div>
+                        </form>
+                        
+                        <div class="divider">
+                            <span>OR</span>
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="text-muted mb-3">
+                                <i class="bi bi-people-fill me-2"></i>Different user types:
+                            </p>
+                            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                                <span class="badge bg-primary">Parent</span>
+                                <span class="badge bg-success">Healthcare Provider</span>
+                                <span class="badge bg-warning text-dark">Admin</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="register-link">
+                        <p class="mb-0">
+                            Don't have an account? 
+                            <a href="{% url 'accounts:register_parent' %}" class="fw-bold text-decoration-none">
+                                Register here <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Additional Info Cards -->
+                <div class="row g-3 mt-4">
+                    <div class="col-6">
+                        <div class="info-card text-center">
+                            <i class="bi bi-shield-check text-success" style="font-size: 2.5rem;"></i>
+                            <small class="mt-2 fw-bold d-block">Secure Login</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="info-card text-center">
+                            <i class="bi bi-clock-history text-primary" style="font-size: 2.5rem;"></i>
+                            <small class="mt-2 fw-bold d-block">24/7 Access</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Password Toggle with Animation
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        this.classList.toggle('bi-eye');
+        this.classList.toggle('bi-eye-slash');
+    });
+    
+    // Form Validation Animation
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', function(e) {
+        const btn = form.querySelector('.btn-login');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+        btn.disabled = true;
+    });
+    
+    // Input Focus Animation
+    const inputs = document.querySelectorAll('.form-control');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.querySelector('.form-label').style.color = '#667eea';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.querySelector('.form-label').style.color = '#555';
+        });
+    });
+</script>
+{% endblock %}

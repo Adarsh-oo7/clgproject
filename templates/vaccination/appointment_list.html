@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-calendar-event"></i> My Appointments
+        </h2>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Child</th>
+                            <th>Vaccine</th>
+                            <th>Hospital</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.child.get_full_name }}</td>
+                            <td>{{ appointment.vaccine_schedule.vaccine.short_name }}</td>
+                            <td>{{ appointment.hospital.name }}</td>
+                            <td>
+                                {{ appointment.appointment_date|date:"M d, Y" }}<br>
+                                <small class="text-muted">{{ appointment.get_appointment_time_display }}</small>
+                            </td>
+                            <td>
+                                {% if appointment.status == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                {% elif appointment.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif appointment.status == 'completed' %}
+                                    <span class="badge bg-primary">Completed</span>
+                                {% elif appointment.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ appointment.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'vaccination:appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+                                    {% if appointment.can_cancel %}
+                                        <a href="{% url 'vaccination:cancel_appointment' appointment.pk %}" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle"></i> Cancel
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No appointments booked yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

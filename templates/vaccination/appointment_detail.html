@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment Details{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-calendar-event"></i> Appointment Details
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header {% if appointment.status == 'confirmed' %}bg-success{% elif appointment.status == 'completed' %}bg-info{% elif appointment.status == 'cancelled' %}bg-danger{% elif appointment.status == 'rescheduled' %}bg-secondary{% else %}bg-warning{% endif %} text-white">
+                <h5 class="mb-0">
+                    Status: <strong>{{ appointment.get_status_display }}</strong>
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Child Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-person-fill"></i> Child Information
+                        </h6>
+                        <p class="mb-2">
+                            <strong>Name:</strong> {{ appointment.child.get_full_name }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Age:</strong> {{ appointment.child.get_age_display }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Date of Birth:</strong> {{ appointment.child.date_of_birth|date:"M d, Y" }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Parent:</strong> {{ appointment.parent.get_full_name }}
+                        </p>
+                    </div>
+                    
+                    <!-- Appointment Details -->
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-calendar-event"></i> Appointment Details
+                        </h6>
+                        <p class="mb-2">
+                            <strong>Vaccine:</strong> {{ appointment.vaccine_schedule.vaccine.name }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Date:</strong> {{ appointment.appointment_date|date:"F d, Y" }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Time:</strong> {{ appointment.get_appointment_time_display }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Status:</strong> 
+                            <span class="badge {% if appointment.status == 'confirmed' %}bg-success{% elif appointment.status == 'completed' %}bg-info{% elif appointment.status == 'cancelled' %}bg-danger{% elif appointment.status == 'rescheduled' %}bg-secondary{% else %}bg-warning{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <!-- Healthcare Provider Details -->
+                {% if appointment.healthcare_provider %}
+                <div class="mb-4">
+                    <h6 class="text-primary mb-3">
+                        <i class="bi bi-hospital"></i> Healthcare Provider
+                    </h6>
+                    <p class="mb-2">
+                        <strong>Facility:</strong> {{ appointment.healthcare_provider.facility_name|default:"N/A" }}
+                    </p>
+                    <p class="mb-2">
+                        <strong>Provider:</strong> {{ appointment.healthcare_provider.get_full_name }}
+                    </p>
+                    {% if appointment.healthcare_provider.phone %}
+                    <p class="mb-2">
+                        <strong><i class="bi bi-telephone"></i> Phone:</strong> {{ appointment.healthcare_provider.phone }}
+                    </p>
+                    {% endif %}
+                    {% if appointment.healthcare_provider.facility_address %}
+                    <p class="mb-0">
+                        <strong><i class="bi bi-geo-alt"></i> Address:</strong> {{ appointment.healthcare_provider.facility_address }}
+                    </p>
+                    {% endif %}
+                </div>
+                
+                <hr>
+                {% endif %}
+                
+                <!-- Clinic Information -->
+                {% if appointment.clinic_name or appointment.clinic_address %}
+                <div class="mb-4">
+                    <h6 class="text-primary mb-3">
+                        <i class="bi bi-hospital-fill"></i> Clinic/Hospital Details
+                    </h6>
+                    {% if appointment.clinic_name %}
+                    <p class="mb-2">
+                        <strong>Name:</strong> {{ appointment.clinic_name }}
+                    </p>
+                    {% endif %}
+                    {% if appointment.clinic_address %}
+                    <p class="mb-0">
+                        <strong>Address:</strong> {{ appointment.clinic_address }}
+                    </p>
+                    {% endif %}
+                </div>
+                
+                <hr>
+                {% endif %}
+                
+                <!-- Symptoms/Concerns -->
+                {% if appointment.symptoms %}
+                <div class="mb-4">
+                    <h6 class="text-primary mb-2">
+                        <i class="bi bi-clipboard-pulse"></i> Symptoms/Concerns
+                    </h6>
+                    <p class="mb-0">{{ appointment.symptoms }}</p>
+                </div>
+                
+                <hr>
+                {% endif %}
+                
+                <!-- Additional Notes -->
+                {% if appointment.notes %}
+                <div class="mb-4">
+                    <h6 class="text-primary mb-2">
+                        <i class="bi bi-sticky"></i> Additional Notes
+                    </h6>
+                    <p class="mb-0">{{ appointment.notes }}</p>
+                </div>
+                
+                <hr>
+                {% endif %}
+                
+                <!-- Cancellation Info -->
+                {% if appointment.status == 'cancelled' and appointment.cancellation_reason %}
+                <div class="alert alert-danger">
+                    <h6 class="mb-2">
+                        <i class="bi bi-x-circle"></i> Cancellation Information
+                    </h6>
+                    <p class="mb-2"><strong>Reason:</strong> {{ appointment.cancellation_reason }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-person"></i> Cancelled by: {{ appointment.cancelled_by.get_full_name }}
+                    </small>
+                    <br>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> Date: {{ appointment.cancelled_at|date:"F d, Y H:i" }}
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar - Actions -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-gear"></i> Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <!-- For Healthcare Provider -->
+                    {% if user.is_provider and appointment.healthcare_provider == user %}
+                        {% if appointment.status == 'pending' %}
+                            <a href="{% url 'vaccination:confirm_appointment' appointment.pk %}" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Confirm Appointment
+                            </a>
+                            <a href="{% url 'vaccination:reschedule_appointment' appointment.pk %}" class="btn btn-warning">
+                                <i class="bi bi-arrow-repeat"></i> Reschedule
+                            </a>
+                        {% elif appointment.status == 'confirmed' %}
+                            <a href="{% url 'vaccination:complete_appointment' appointment.pk %}" class="btn btn-success">
+                                <i class="bi bi-check2-circle"></i> Mark as Completed
+                            </a>
+                            <a href="{% url 'vaccination:reschedule_appointment' appointment.pk %}" class="btn btn-warning">
+                                <i class="bi bi-arrow-repeat"></i> Reschedule
+                            </a>
+                        {% endif %}
+                        
+                        {% if appointment.status != 'cancelled' and appointment.status != 'completed' %}
+                            {% if appointment.can_cancel %}
+                                <a href="{% url 'vaccination:cancel_appointment' appointment.pk %}" class="btn btn-danger">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                            {% else %}
+                                <button class="btn btn-outline-secondary" disabled title="Cannot cancel less than 24 hours before appointment">
+                                    <i class="bi bi-lock"></i> Cannot cancel (less than 24h)
+                                </button>
+                            {% endif %}
+                        {% endif %}
+                    
+                    <!-- For Parent -->
+                    {% elif user == appointment.parent %}
+                        {% if appointment.status != 'cancelled' and appointment.status != 'completed' %}
+                            {% if appointment.can_cancel %}
+                                <a href="{% url 'vaccination:cancel_appointment' appointment.pk %}" class="btn btn-danger">
+                                    <i class="bi bi-x-circle"></i> Cancel Appointment
+                                </a>
+                            {% else %}
+                                <button class="btn btn-outline-secondary" disabled title="Cannot cancel less than 24 hours before appointment">
+                                    <i class="bi bi-lock"></i> Cannot cancel (less than 24h)
+                                </button>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                    
+                    <!-- Common Actions -->
+                    <a href="{% url 'vaccination:appointment_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list"></i> All Appointments
+                    </a>
+                    <a href="{% url 'accounts:child_detail' appointment.child.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person"></i> Child Profile
+                    </a>
+                    {% if user.is_parent %}
+                    <a href="{% url 'vaccination:schedule' appointment.child.pk %}" class="btn btn-outline-info">
+                        <i class="bi bi-calendar-check"></i> Vaccination Schedule
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status Timeline -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">
+                    <i class="bi bi-clock-history"></i> Status Timeline
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item mb-3">
+                        <i class="bi bi-plus-circle text-primary"></i>
+                        <small class="text-muted d-block">Booked</small>
+                        <small>{{ appointment.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    
+                    {% if appointment.status != 'pending' %}
+                    <div class="timeline-item mb-3">
+                        <i class="bi bi-check-circle text-{% if appointment.status == 'confirmed' or appointment.status == 'completed' %}success{% else %}secondary{% endif %}"></i>
+                        <small class="text-muted d-block">Updated</small>
+                        <small>{{ appointment.updated_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    {% if appointment.cancelled_at %}
+                    <div class="timeline-item">
+                        <i class="bi bi-x-circle text-danger"></i>
+                        <small class="text-muted d-block">Cancelled</small>
+                        <small>{{ appointment.cancelled_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="mt-4">
+    <a href="{% url 'vaccination:appointment_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Appointments
+    </a>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    
+    .timeline-item i {
+        position: absolute;
+        left: -1.5rem;
+        font-size: 1.5rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ child.get_full_name }} - Details{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'accounts:child_list' %}">Children</a></li>
+                <li class="breadcrumb-item active">{{ child.get_full_name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Child Information -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if child.profile_picture %}
+                    <img src="{{ child.profile_picture.url }}" alt="{{ child.first_name }}" 
+                         class="rounded-circle mb-3" width="150" height="150" style="object-fit: cover;">
+                {% else %}
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 150px; height: 150px; font-size: 60px;">
+                        {{ child.first_name.0 }}{{ child.last_name.0 }}
+                    </div>
+                {% endif %}
+                
+                <h3>{{ child.get_full_name }}</h3>
+                <p class="text-muted">{{ child.get_age_display }}</p>
+                
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{% url 'accounts:child_edit' child.pk %}" class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'vaccination:schedule' child.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-calendar-check"></i> View Schedule
+                    </a>
+                    <a href="{% url 'vaccination:history' child.pk %}" class="btn btn-outline-info">
+                        <i class="bi bi-clock-history"></i> Vaccination History
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Basic Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td><strong>Date of Birth:</strong></td>
+                        <td>{{ child.date_of_birth|date:"F d, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Age:</strong></td>
+                        <td>{{ child.get_age_display }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gender:</strong></td>
+                        <td>{{ child.get_gender_display }}</td>
+                    </tr>
+                    {% if child.blood_group %}
+                    <tr>
+                        <td><strong>Blood Group:</strong></td>
+                        <td>{{ child.blood_group }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if child.birth_weight %}
+                    <tr>
+                        <td><strong>Birth Weight:</strong></td>
+                        <td>{{ child.birth_weight }} kg</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Medical Information & Vaccination Status -->
+    <div class="col-lg-8">
+        <!-- Medical Information -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Medical Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="bi bi-exclamation-triangle text-warning"></i> Allergies</h6>
+                    <p class="ms-4">{{ child.allergies|default:"None reported" }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="bi bi-file-medical text-info"></i> Medical History</h6>
+                    <p class="ms-4">{{ child.medical_history|default:"None reported" }}</p>
+                </div>
+                
+                {% if child.special_notes %}
+                <div>
+                    <h6><i class="bi bi-sticky text-success"></i> Special Notes</h6>
+                    <p class="ms-4">{{ child.special_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Upcoming Vaccinations -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Upcoming Vaccinations</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_schedules %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>Scheduled Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for schedule in upcoming_schedules %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ schedule.vaccine.short_name }}</strong><br>
+                                        <small class="text-muted">{{ schedule.vaccine.name }}</small>
+                                    </td>
+                                    <td>{{ schedule.scheduled_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if schedule.status == 'due' %}
+                                            <span class="badge bg-warning">
+                                                <i class="bi bi-exclamation-circle"></i> Due
+                                            </span>
+                                        {% elif schedule.status == 'overdue' %}
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-alarm"></i> Overdue
+                                            </span>
+                                        {% elif schedule.status == 'upcoming' %}
+                                            <span class="badge bg-info">
+                                                <i class="bi bi-clock"></i> Upcoming
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ schedule.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'vaccination:schedule' child.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'vaccination:schedule' child.pk %}" class="btn btn-link">
+                            View Complete Schedule <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle"></i> No upcoming vaccinations scheduled. 
+                        {% if user.is_provider %}
+                            <a href="{% url 'vaccination:schedule' child.pk %}">Add vaccination schedule</a>
+                        {% else %}
+                            Please contact your healthcare provider.
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'accounts:child_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Children List
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,660 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - VacciCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Animated Background */
+    .register-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 60px 0;
+        background: linear-gradient(135deg, #00c853 0%, #00a040 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Floating Circles Animation */
+    .register-wrapper::before,
+    .register-wrapper::after {
+        content: '';
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 20s infinite ease-in-out;
+    }
+    
+    .register-wrapper::before {
+        width: 400px;
+        height: 400px;
+        top: -200px;
+        right: -200px;
+        animation-delay: 0s;
+    }
+    
+    .register-wrapper::after {
+        width: 500px;
+        height: 500px;
+        bottom: -250px;
+        left: -250px;
+        animation-delay: 5s;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        33% { transform: translate(30px, -30px) rotate(120deg); }
+        66% { transform: translate(-30px, 30px) rotate(240deg); }
+    }
+    
+    /* Card Animation */
+    .register-card {
+        border: none;
+        border-radius: 25px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+        animation: slideUpScale 0.8s ease-out;
+        position: relative;
+        z-index: 1;
+        background: white;
+    }
+    
+    @keyframes slideUpScale {
+        from {
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+    
+    /* Header with Wave Animation */
+    .register-header {
+        background: linear-gradient(135deg, #00c853 0%, #00a040 100%);
+        color: white;
+        padding: 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .register-header::before {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: -50%;
+        width: 200%;
+        height: 100px;
+        background: white;
+        border-radius: 50%;
+        animation: wave 3s infinite ease-in-out;
+    }
+    
+    @keyframes wave {
+        0%, 100% { transform: translateX(0) translateY(0); }
+        50% { transform: translateX(5%) translateY(-10px); }
+    }
+    
+    .register-header i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        animation: bounce 2s infinite;
+        position: relative;
+        z-index: 1;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        25% { transform: translateY(-15px) rotate(-5deg); }
+        75% { transform: translateY(-10px) rotate(5deg); }
+    }
+    
+    .register-header h2,
+    .register-header p {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Body Styling */
+    .register-body {
+        padding: 3rem;
+        background: white;
+        animation: fadeIn 1s ease-out 0.3s backwards;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Animated Form Controls */
+    .form-control, .form-select {
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #00c853;
+        box-shadow: 0 0 0 0.25rem rgba(0, 200, 83, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-label i {
+        margin-right: 8px;
+        color: #00c853;
+        transition: transform 0.3s ease;
+    }
+    
+    .form-group:focus-within .form-label i {
+        transform: scale(1.2) rotate(360deg);
+    }
+    
+    /* Animated Button */
+    .btn-register {
+        padding: 14px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #00c853 0%, #00a040 100%);
+        border: none;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 200, 83, 0.3);
+    }
+    
+    .btn-register::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-register:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 200, 83, 0.5);
+    }
+    
+    /* Role Cards with Animation */
+    .role-selector {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .role-card {
+        flex: 1;
+        padding: 1.5rem;
+        border: 3px solid #e0e0e0;
+        border-radius: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        background: white;
+    }
+    
+    .role-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0, 200, 83, 0.1), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .role-card:hover::before {
+        left: 100%;
+    }
+    
+    .role-card:hover {
+        border-color: #00c853;
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .role-card.active {
+        border-color: #00c853;
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        animation: cardPulse 0.5s ease-out;
+    }
+    
+    @keyframes cardPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .role-card i {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        display: block;
+        transition: all 0.3s ease;
+    }
+    
+    .role-card:hover i {
+        transform: scale(1.2) rotate(360deg);
+    }
+    
+    .role-card.active i {
+        animation: iconBounce 0.6s ease-out;
+    }
+    
+    @keyframes iconBounce {
+        0%, 100% { transform: scale(1); }
+        30% { transform: scale(1.3); }
+        60% { transform: scale(0.9); }
+    }
+    
+    /* Password Strength Meter Animation */
+    .password-strength {
+        height: 6px;
+        border-radius: 3px;
+        margin-top: 8px;
+        transition: all 0.5s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .password-strength::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+        animation: shine 2s infinite;
+    }
+    
+    @keyframes shine {
+        to { left: 100%; }
+    }
+    
+    .strength-weak { 
+        background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        width: 33%;
+    }
+    
+    .strength-medium { 
+        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        width: 66%;
+    }
+    
+    .strength-strong { 
+        background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+        width: 100%;
+    }
+    
+    /* Benefits List Animation */
+    .benefits-list {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+        border: 2px solid #a5d6a7;
+        animation: slideRight 0.8s ease-out;
+    }
+    
+    @keyframes slideRight {
+        from {
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .benefits-list ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .benefits-list li {
+        padding: 0.5rem 0;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+    
+    .benefits-list li:nth-child(1) { animation-delay: 0.1s; }
+    .benefits-list li:nth-child(2) { animation-delay: 0.2s; }
+    .benefits-list li:nth-child(3) { animation-delay: 0.3s; }
+    .benefits-list li:nth-child(4) { animation-delay: 0.4s; }
+    .benefits-list li:nth-child(5) { animation-delay: 0.5s; }
+    .benefits-list li:nth-child(6) { animation-delay: 0.6s; }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .benefits-list li:hover {
+        transform: translateX(5px);
+        color: #00a040;
+    }
+    
+    .benefits-list i {
+        color: #4caf50;
+        margin-right: 10px;
+        transition: transform 0.3s ease;
+    }
+    
+    .benefits-list li:hover i {
+        transform: scale(1.3) rotate(360deg);
+    }
+    
+    /* Login Link Animation */
+    .login-link {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 0 0 25px 25px;
+        transition: all 0.3s ease;
+    }
+    
+    .login-link:hover {
+        background: linear-gradient(135deg, #e0e5ec 0%, #b8c6db 100%);
+    }
+    
+    .login-link a {
+        transition: all 0.3s ease;
+    }
+    
+    .login-link a:hover {
+        transform: translateX(5px);
+        display: inline-block;
+    }
+    
+    /* Checkbox Animation */
+    .form-check-input {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .form-check-input:checked {
+        background-color: #00c853;
+        border-color: #00c853;
+        transform: scale(1.1) rotate(360deg);
+    }
+    
+    /* Link Hover Effects */
+    a {
+        transition: all 0.3s ease;
+    }
+    
+    a:hover {
+        color: #00a040 !important;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .register-header i {
+            font-size: 2.5rem;
+        }
+        
+        .register-body {
+            padding: 2rem;
+        }
+        
+        .role-selector {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+                <div class="register-card">
+                    <!-- Header -->
+                    <div class="register-header">
+                        <i class="bi bi-person-plus-fill"></i>
+                        <h2 class="mb-0">Create Your Account</h2>
+                        <p class="mb-0 mt-2 opacity-75">Join VacciCare to protect your child's health</p>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="register-body">
+                        <!-- Benefits -->
+                        <div class="benefits-list">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-star-fill"></i> What You'll Get:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul>
+                                        <li><i class="bi bi-check-circle-fill"></i> Free Account</li>
+                                        <li><i class="bi bi-check-circle-fill"></i> Automated Schedules</li>
+                                        <li><i class="bi bi-check-circle-fill"></i> Email Reminders</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul>
+                                        <li><i class="bi bi-check-circle-fill"></i> Digital Certificates</li>
+                                        <li><i class="bi bi-check-circle-fill"></i> Hospital Booking</li>
+                                        <li><i class="bi bi-check-circle-fill"></i> 24/7 Access</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form method="post" id="registerForm">
+                            {% csrf_token %}
+                            
+                            <!-- Role Selection -->
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-person-badge-fill"></i>I am a:
+                                </label>
+                                <div class="role-selector">
+                                    <div class="role-card" onclick="selectRole('parent')">
+                                        <i class="bi bi-people-fill text-primary"></i>
+                                        <h6 class="mb-0">Parent</h6>
+                                        <small class="text-muted">Track child vaccinations</small>
+                                    </div>
+                                    <div class="role-card" onclick="selectRole('provider')">
+                                        <i class="bi bi-hospital-fill text-success"></i>
+                                        <h6 class="mb-0">Healthcare Provider</h6>
+                                        <small class="text-muted">Manage patient records</small>
+                                    </div>
+                                </div>
+                                {{ form.role }}
+                                {% if form.role.errors %}
+                                    <div class="text-danger small">{{ form.role.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3 form-group">
+                                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                                        <i class="bi bi-person-fill"></i>Username *
+                                    </label>
+                                    {{ form.username }}
+                                    {% if form.username.errors %}
+                                        <div class="text-danger small">{{ form.username.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3 form-group">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                                        <i class="bi bi-envelope-fill"></i>Email *
+                                    </label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small">{{ form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3 form-group">
+                                <label for="{{ form.phone.id_for_label }}" class="form-label">
+                                    <i class="bi bi-telephone-fill"></i>Phone Number *
+                                </label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                    <div class="text-danger small">{{ form.phone.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3 form-group">
+                                <label for="{{ form.address.id_for_label }}" class="form-label">
+                                    <i class="bi bi-geo-alt-fill"></i>Address
+                                </label>
+                                {{ form.address }}
+                                {% if form.address.errors %}
+                                    <div class="text-danger small">{{ form.address.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3 form-group">
+                                    <label for="{{ form.password1.id_for_label }}" class="form-label">
+                                        <i class="bi bi-lock-fill"></i>Password *
+                                    </label>
+                                    {{ form.password1 }}
+                                    <div class="password-strength" id="passwordStrength"></div>
+                                    {% if form.password1.errors %}
+                                        <div class="text-danger small">{{ form.password1.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3 form-group">
+                                    <label for="{{ form.password2.id_for_label }}" class="form-label">
+                                        <i class="bi bi-lock-fill"></i>Confirm Password *
+                                    </label>
+                                    {{ form.password2 }}
+                                    {% if form.password2.errors %}
+                                        <div class="text-danger small">{{ form.password2.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                <label class="form-check-label" for="agreeTerms">
+                                    I agree to the <a href="#" class="text-decoration-none">Terms & Conditions</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-success btn-lg btn-register">
+                                    <i class="bi bi-check-circle me-2"></i>Create Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="login-link">
+                        <p class="mb-0">
+                            Already have an account? 
+                            <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none">
+                                Login here <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add Bootstrap classes to form fields
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+        inputs.forEach(input => input.classList.add('form-control'));
+        
+        const selects = document.querySelectorAll('select');
+        selects.forEach(select => {
+            select.classList.add('form-select');
+            select.style.display = 'none'; // Hide the default select
+        });
+        
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(textarea => textarea.classList.add('form-control'));
+    });
+    
+    // Role Selection with Animation
+    function selectRole(role) {
+        // Remove active class from all
+        document.querySelectorAll('.role-card').forEach(card => {
+            card.classList.remove('active');
+        });
+        
+        // Add active class to selected
+        event.currentTarget.classList.add('active');
+        
+        // Set the hidden select value
+        const roleSelect = document.querySelector('select[name="role"]');
+        roleSelect.value = role;
+    }
+    
+    // Password Strength Meter with Animation
+    const password1 = document.getElementById('{{ form.password1.id_for_label }}');
+    const strengthBar = document.getElementById('passwordStrength');
+    
+    if (password1) {
+        password1.addEventListener('input', function() {
+            const value = this.value;
+            let strength = 0;
+            
+            if (value.length >= 8) strength++;
+            if (/[a-z]/.test(value) && /[A-Z]/.test(value)) strength++;
+            if (/\d/.test(value)) strength++;
+            if (/[^a-zA-Z0-9]/.test(value)) strength++;
+            
+            strengthBar.className = 'password-strength';
+            if (strength <= 1) {
+                strengthBar.classList.add('strength-weak');
+            } else if (strength <= 3) {
+                strengthBar.classList.add('strength-medium');
+            } else {
+                strengthBar.classList.add('strength-strong');
+            }
+        });
+    }
+    
+    // Form Submission Animation
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', function(e) {
+        const btn = form.querySelector('.btn-register');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

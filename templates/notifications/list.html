@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="bi bi-bell"></i> Notifications
+        </h2>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'notifications:preferences' %}" class="btn btn-outline-primary">
+            <i class="bi bi-gear"></i> Preferences
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="list-group">
+            <a href="#" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1"><i class="bi bi-info-circle text-primary"></i> Vaccination Reminder</h6>
+                    <small class="text-muted">2 hours ago</small>
+                </div>
+                <p class="mb-1">BCG vaccination is due for John on Nov 1, 2025</p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

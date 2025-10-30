@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Appointment - VacciCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirm-card {
+        border-radius: 15px;
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        margin-bottom: 2rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .info-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .info-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .info-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h2 class="mb-2">
+                <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+            </h2>
+            <h3 class="mb-1">Confirm Appointment</h3>
+            <p class="text-muted">Please review the appointment details before confirming</p>
+        </div>
+
+        <!-- Main Confirmation Card -->
+        <div class="card shadow-lg mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-check-circle-fill"></i> Appointment Confirmation
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <!-- Child Information Section -->
+                <div class="mb-4">
+                    <h5 class="text-primary mb-3">
+                        <i class="bi bi-person-fill"></i> Child Information
+                    </h5>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Child Name</div>
+                            <div class="info-value">{{ appointment.child.get_full_name }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Age</div>
+                            <div class="info-value">{{ appointment.child.get_age_display }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Date of Birth</div>
+                            <div class="info-value">{{ appointment.child.date_of_birth|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Parent</div>
+                            <div class="info-value">{{ appointment.parent.get_full_name }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Appointment Details Section -->
+                <div class="mb-4">
+                    <h5 class="text-primary mb-3">
+                        <i class="bi bi-calendar-event"></i> Appointment Details
+                    </h5>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Vaccine Name</div>
+                            <div class="info-value">{{ appointment.vaccine_schedule.vaccine.name }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Appointment Date</div>
+                            <div class="info-value">{{ appointment.appointment_date|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Appointment Time</div>
+                            <div class="info-value">{{ appointment.get_appointment_time_display }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Current Status</div>
+                            <div class="info-value">
+                                <span class="badge bg-warning">{{ appointment.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Healthcare Provider Section -->
+                <div class="mb-4">
+                    <h5 class="text-primary mb-3">
+                        <i class="bi bi-hospital"></i> Healthcare Provider
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="bg-light p-3 rounded">
+                                <small class="text-muted d-block mb-1">Facility Name</small>
+                                <strong class="d-block mb-2">{{ appointment.healthcare_provider.facility_name }}</strong>
+                                
+                                <small class="text-muted d-block mb-1 mt-2">Provider Name</small>
+                                <strong class="d-block">{{ appointment.healthcare_provider.get_full_name }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="bg-light p-3 rounded">
+                                {% if appointment.healthcare_provider.phone %}
+                                <small class="text-muted d-block mb-1">
+                                    <i class="bi bi-telephone"></i> Phone
+                                </small>
+                                <strong class="d-block mb-2">{{ appointment.healthcare_provider.phone }}</strong>
+                                {% endif %}
+                                
+                                {% if appointment.healthcare_provider.facility_address %}
+                                <small class="text-muted d-block mb-1">
+                                    <i class="bi bi-geo-alt"></i> Address
+                                </small>
+                                <strong class="d-block text-truncate">{{ appointment.healthcare_provider.facility_address|truncatewords:10 }}</strong>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Additional Information Section -->
+                {% if appointment.symptoms or appointment.notes or appointment.clinic_name %}
+                <div class="mb-4">
+                    <h5 class="text-primary mb-3">
+                        <i class="bi bi-info-circle"></i> Additional Information
+                    </h5>
+                    
+                    {% if appointment.symptoms %}
+                    <div class="mb-3">
+                        <strong>Symptoms/Concerns:</strong>
+                        <div class="alert alert-info mt-2 mb-0">
+                            {{ appointment.symptoms }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if appointment.clinic_name %}
+                    <div class="mb-3">
+                        <strong>Clinic Name:</strong>
+                        <p class="mt-2 mb-0">{{ appointment.clinic_name }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if appointment.notes %}
+                    <div class="mb-3">
+                        <strong>Notes:</strong>
+                        <p class="mt-2 mb-0">{{ appointment.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <hr class="my-4">
+                {% endif %}
+
+                <!-- Alert Box -->
+                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                    <i class="bi bi-bell"></i>
+                    <strong>Important!</strong> Confirming this appointment will notify the parent via their registered email address.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <form method="post" id="confirmForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'vaccination:appointment_detail' appointment.pk %}" class="btn btn-outline-secondary btn-lg w-100">
+                                <i class="bi bi-arrow-left"></i> Back
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="bi bi-check-circle"></i> Confirm Appointment
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Options -->
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <a href="{% url 'vaccination:reschedule_appointment' appointment.pk %}" class="btn btn-warning btn-sm w-100">
+                                <i class="bi bi-arrow-repeat"></i> Reschedule Instead
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'vaccination:cancel_appointment' appointment.pk %}" class="btn btn-danger btn-sm w-100">
+                                <i class="bi bi-x-circle"></i> Cancel Appointment
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Information Box -->
+        <div class="mt-4">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <h6 class="text-primary mb-2">
+                        <i class="bi bi-info-circle-fill"></i> What happens next?
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>The parent will receive a confirmation notification</li>
+                        <li>The appointment status will change from "Pending" to "Confirmed"</li>
+                        <li>The appointment will appear in both your and the parent's calendar</li>
+                        <li>You can still reschedule or cancel before 24 hours of the appointment</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add confirmation before submitting
+    document.getElementById('confirmForm').addEventListener('submit', function(e) {
+        const confirmed = confirm('Are you sure you want to confirm this appointment? The parent will be notified.');
+        if (!confirmed) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}
