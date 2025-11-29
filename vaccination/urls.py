@@ -25,4 +25,6 @@ urlpatterns = [
     path('appointment/<int:pk>/complete/', views.complete_appointment, name='complete_appointment'),
     path('appointment/<int:pk>/reschedule/', views.reschedule_appointment, name='reschedule_appointment'),
     path('appointment/<int:pk>/cancel/', views.cancel_appointment, name='cancel_appointment'),
+    path('certificate/<int:schedule_id>/', views.generate_certificate, name='generate_certificate'),
+    path('certificate/record/<int:record_id>/', views.generate_certificate, name='certificate_record'),
 ]

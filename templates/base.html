@@ -44,7 +44,6 @@
             overflow-x: hidden;
         }
         
-        /* Animated Background Particles */
         body::before,
         body::after {
             content: '';
@@ -77,7 +76,6 @@
             66% { transform: translate(-50px, 50px) scale(0.9); }
         }
         
-        /* Navigation Bar - Animated */
         .navbar {
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
@@ -185,7 +183,6 @@
             transform: rotate(360deg);
         }
         
-        /* Notification Badge Animation */
         .badge.rounded-pill {
             animation: bounce-badge 2s infinite;
         }
@@ -224,7 +221,6 @@
             transform: translateX(5px);
         }
         
-        /* Content Wrapper with Animation */
         .content-wrapper {
             flex: 1;
             padding: 40px 0;
@@ -249,7 +245,6 @@
             max-width: 1200px;
         }
         
-        /* Cards - Animated Medical Style */
         .card {
             border: none;
             border-radius: 15px;
@@ -315,7 +310,6 @@
             padding: 1.5rem;
         }
         
-        /* Buttons - Animated Medical Style */
         .btn {
             border-radius: 10px;
             padding: 10px 25px;
@@ -381,7 +375,6 @@
             box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
         }
         
-        /* Badges - Animated Medical Status */
         .badge {
             padding: 8px 15px;
             border-radius: 20px;
@@ -412,7 +405,6 @@
             background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%) !important;
         }
         
-        /* Tables with Animation */
         .table {
             border-radius: 10px;
             overflow: hidden;
@@ -433,7 +425,6 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
         
-        /* Alerts - Animated Medical Style */
         .alert {
             border: none;
             border-radius: 12px;
@@ -494,7 +485,6 @@
             border-left: 4px solid #2196f3;
         }
         
-        /* Forms with Animation */
         .form-control, .form-select {
             border-radius: 10px;
             border: 2px solid #e0e0e0;
@@ -515,7 +505,6 @@
             transition: all 0.3s ease;
         }
         
-        /* Breadcrumb Animation */
         .breadcrumb {
             background: transparent;
             padding: 0;
@@ -564,7 +553,6 @@
             font-weight: 600;
         }
         
-        /* Statistics Cards with Animation */
         .stat-card {
             border-radius: 15px;
             padding: 1.5rem;
@@ -612,7 +600,6 @@
             opacity: 0.9;
         }
         
-        /* Footer - Animated Medical Theme */
         .footer {
             background: linear-gradient(135deg, #263238 0%, #37474f 100%);
             padding: 2rem 0;
@@ -637,7 +624,6 @@
             opacity: 0.9;
         }
         
-        /* Social Icons Animation */
         .footer .bi {
             transition: all 0.3s ease;
         }
@@ -646,7 +632,6 @@
             transform: rotate(360deg) scale(1.2);
         }
         
-        /* Scrollbar Styling */
         ::-webkit-scrollbar {
             width: 12px;
         }
@@ -664,7 +649,6 @@
             background: var(--medical-blue);
         }
         
-        /* Loading Animation */
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
@@ -673,7 +657,6 @@
             animation: pulse 1.5s ease-in-out infinite;
         }
         
-        /* Medical Pattern Animation */
         .medical-pattern {
             position: relative;
             overflow: hidden;
@@ -695,7 +678,6 @@
             to { transform: rotate(375deg); }
         }
         
-        /* Responsive Design */
         @media (max-width: 768px) {
             .navbar-brand {
                 font-size: 1.2rem;
@@ -708,6 +690,83 @@
             .content-wrapper {
                 padding: 20px 0;
             }
+        }
+
+        /* Layout for the AI agent block */
+        /* Layout for the AI agent block */
+        .ai-agent-wrapper {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            max-width: 360px;
+            z-index: 1100;
+        }
+
+        .ai-agent-wrapper > div:first-child {
+            background: #fff;
+            border-radius: 10px 10px 0 0;
+            padding: 8px 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* Hide "Powered by" branding in Jotform AI Agent - Multiple Methods */
+        
+        /* Method 1: Reduce iframe bottom space */
+        .ai-agent-wrapper iframe {
+            margin-bottom: -50px !important;
+            clip-path: inset(0 0 50px 0) !important;
+        }
+        
+        /* Method 2: Clip the bottom of the wrapper */
+        .ai-agent-wrapper {
+            overflow: hidden !important;
+            max-height: calc(100vh - 100px) !important;
+        }
+        
+        /* Method 3: Hide all branding-related elements */
+        .ai-agent-wrapper a[href*="jotform"],
+        .ai-agent-wrapper *[class*="powered"],
+        .ai-agent-wrapper *[class*="branding"],
+        .ai-agent-wrapper *[class*="footer"],
+        .ai-agent-wrapper *[id*="branding"],
+        .ai-agent-wrapper *[id*="footer"],
+        .ai-agent-wrapper div[style*="text-align: center"],
+        .ai-agent-wrapper div[style*="font-size: 12px"],
+        .ai-agent-wrapper div[style*="opacity: 0.7"] {
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            max-height: 0 !important;
+            overflow: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        
+        /* Method 4: Target specific text content */
+        .ai-agent-wrapper *:contains("Powered by"),
+        .ai-agent-wrapper *:contains("powered by"),
+        .ai-agent-wrapper small,
+        .ai-agent-wrapper .small {
+            display: none !important;
+        }
+        
+        /* Method 5: Add white overlay at bottom */
+        .ai-agent-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: white;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        /* Method 6: Hide last child elements that might contain branding */
+        .ai-agent-wrapper > *:last-child > *:last-child,
+        .ai-agent-wrapper iframe + * {
+            display: none !important;
         }
     </style>
     {% block extra_css %}{% endblock %}
@@ -802,7 +861,6 @@
     <!-- Content Wrapper -->
     <div class="content-wrapper medical-pattern">
         <div class="container">
-            <!-- Messages -->
             {% if messages %}
                 {% for message in messages %}
                     <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -813,7 +871,6 @@
                 {% endfor %}
             {% endif %}
 
-            <!-- Main Content -->
             {% block content %}{% endblock %}
         </div>
     </div>
@@ -854,9 +911,19 @@
         </div>
     </footer>
 
+    <!-- Jotform AI Agent (positioned as floating widget) -->
+    <!-- Jotform AI Agent (positioned as floating widget) -->
+<div class="ai-agent-wrapper">
+    <div class="ai-agent-label mb-1 small text-muted">
+        VacciCare Assistant (beta) – questions about your child’s vaccinations
+    </div>
+    <script src="https://cdn.jotfor.ms/agent/embedjs/019aa23b1c8f781090feeb2654180d9f205d/embed.js"></script>
+</div>
+
+
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script>
         // Auto-hide alerts after 5 seconds with fade
         document.addEventListener('DOMContentLoaded', function() {
@@ -868,7 +935,7 @@
                 });
             }, 5000);
         });
-        
+
         // Smooth scroll for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
@@ -880,7 +947,7 @@
             });
         });
     </script>
-    
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -4,7 +4,6 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.utils import timezone
 from datetime import date
-
 from accounts.models import Child
 from .models import VaccinationSchedule, VaccinationRecord, Vaccine, Appointment
 from .forms import VaccinationRecordForm, ScheduleFilterForm, AppointmentBookingForm
@@ -26,6 +25,12 @@ def vaccination_schedule(request, child_id):
     overdue_schedules = schedules.filter(status='overdue')
     completed_schedules = schedules.filter(status='completed')
     
+    # ✅ NEW: Rescheduled appointments for this child
+    rescheduled_appointments = Appointment.objects.filter(
+        child=child,
+        status='rescheduled'
+    ).select_related('vaccine_schedule__vaccine', 'healthcare_provider').order_by('-appointment_date')[:5]
+    
     context = {
         'child': child,
         'schedules': schedules,
@@ -33,6 +38,7 @@ def vaccination_schedule(request, child_id):
         'due_schedules': due_schedules,
         'overdue_schedules': overdue_schedules,
         'completed_schedules': completed_schedules,
+        'rescheduled_appointments': rescheduled_appointments,  # ✅ Added
     }
     return render(request, 'vaccination/schedule.html', context)
 
@@ -54,6 +60,8 @@ def add_record(request, schedule_id):
             record.healthcare_provider = request.user
             record.updated_by = request.user
             record.save()
+            schedule.status = 'completed'
+            schedule.save()
             messages.success(request, 'Vaccination record added successfully!')
             return redirect('vaccination:record_detail', pk=record.pk)
     else:
@@ -117,7 +125,6 @@ def generate_certificate(request, record_id):
         return redirect('accounts:dashboard')
     
     # For now, return a simple HTML page
-    # You can implement PDF generation using reportlab later
     return render(request, 'vaccination/certificate.html', {'record': record})
 
 
@@ -170,6 +177,7 @@ def book_appointment(request, schedule_id):
             appointment.child = schedule.child
             appointment.parent = request.user
             appointment.vaccine_schedule = schedule
+            appointment.status = 'pending'
             appointment.save()
             
             messages.success(request, 'Appointment booked successfully with healthcare provider!')
@@ -192,25 +200,37 @@ def appointment_detail(request, pk):
     
     # Check permissions
     if not (request.user == appointment.parent or 
-            request.user.is_provider() or 
+            request.user == appointment.healthcare_provider or 
             request.user.is_admin_user()):
         messages.error(request, 'Access denied.')
         return redirect('accounts:dashboard')
     
-    return render(request, 'vaccination/appointment_detail.html', {'appointment': appointment})
+    context = {'appointment': appointment}
+    return render(request, 'vaccination/appointment_detail.html', context)
 
 
 @login_required
 def appointment_list(request):
     """List user's appointments"""
     if request.user.is_parent():
-        appointments = Appointment.objects.filter(parent=request.user)
+        appointments = Appointment.objects.filter(parent=request.user).select_related(
+            'child', 'vaccine_schedule__vaccine', 'healthcare_provider'
+        ).order_by('-appointment_date')
     elif request.user.is_provider():
-        appointments = Appointment.objects.filter(healthcare_provider=request.user)
+        appointments = Appointment.objects.filter(healthcare_provider=request.user).select_related(
+            'child', 'vaccine_schedule__vaccine', 'parent'
+        ).order_by('-appointment_date')
     else:
-        appointments = Appointment.objects.all()
+        appointments = Appointment.objects.select_related(
+            'child', 'vaccine_schedule__vaccine', 'healthcare_provider', 'parent'
+        ).order_by('-appointment_date')
     
-    return render(request, 'vaccination/appointment_list.html', {'appointments': appointments})
+    context = {
+        'appointments': appointments,
+        'is_parent': request.user.is_parent(),
+        'is_provider': request.user.is_provider(),
+    }
+    return render(request, 'vaccination/appointment_list.html', context)
 
 
 @login_required
@@ -223,8 +243,10 @@ def confirm_appointment(request, pk):
     appointment = get_object_or_404(Appointment, pk=pk, healthcare_provider=request.user)
     
     if request.method == 'POST':
-        appointment.confirm_appointment()
-        messages.success(request, f'Appointment confirmed for {appointment.child.get_full_name}')
+        appointment.status = 'confirmed'
+        appointment.confirmed_at = timezone.now()
+        appointment.save()
+        messages.success(request, f'Appointment confirmed for {appointment.child.get_full_name()}')
         return redirect('vaccination:appointment_detail', pk=pk)
     
     return render(request, 'vaccination/confirm_appointment.html', {'appointment': appointment})
@@ -249,8 +271,12 @@ def complete_appointment(request, pk):
             record.updated_by = request.user
             record.save()
             
-            # Mark appointment as completed
-            appointment.complete_appointment()
+            # Mark appointment as completed and schedule as completed
+            appointment.status = 'completed'
+            appointment.completed_at = timezone.now()
+            appointment.save()
+            appointment.vaccine_schedule.status = 'completed'
+            appointment.vaccine_schedule.save()
             
             messages.success(request, 'Appointment completed and vaccination record created!')
             return redirect('vaccination:record_detail', pk=record.pk)
@@ -265,12 +291,13 @@ def complete_appointment(request, pk):
 
 @login_required
 def reschedule_appointment(request, pk):
-    """Reschedule appointment"""
-    if not request.user.is_provider():
-        messages.error(request, 'Only healthcare providers can reschedule appointments.')
-        return redirect('accounts:dashboard')
+    """Reschedule appointment (Parent or Provider)"""
+    appointment = get_object_or_404(Appointment, pk=pk)
     
-    appointment = get_object_or_404(Appointment, pk=pk, healthcare_provider=request.user)
+    # Check permissions
+    if not (request.user == appointment.parent or request.user == appointment.healthcare_provider):
+        messages.error(request, 'You cannot reschedule this appointment.')
+        return redirect('accounts:dashboard')
     
     if appointment.status == 'cancelled':
         messages.error(request, 'Cannot reschedule a cancelled appointment.')
@@ -282,14 +309,20 @@ def reschedule_appointment(request, pk):
         reason = request.POST.get('reason', '')
         
         if new_date and new_time:
+            # Store original date if not already stored
+            if not hasattr(appointment, 'original_date') or appointment.original_date is None:
+                appointment.original_date = appointment.appointment_date
+            
             appointment.appointment_date = new_date
             appointment.appointment_time = new_time
             appointment.status = 'rescheduled'
-            appointment.notes = f"Rescheduled - Reason: {reason}\n" + (appointment.notes or "")
+            appointment.reschedule_reason = reason
             appointment.save()
             
             messages.success(request, 'Appointment rescheduled successfully!')
             return redirect('vaccination:appointment_detail', pk=pk)
+        else:
+            messages.error(request, 'Please select both date and time.')
     
     return render(request, 'vaccination/reschedule_appointment.html', {'appointment': appointment})
 
@@ -321,3 +354,31 @@ def cancel_appointment(request, pk):
         return redirect('vaccination:appointment_list')
     
     return render(request, 'vaccination/cancel_appointment.html', {'appointment': appointment})
+
+@login_required
+def generate_certificate(request, schedule_id=None, record_id=None):
+    """Generate vaccination certificate PDF"""
+    if record_id:
+        record = get_object_or_404(VaccinationRecord, pk=record_id)
+        schedule = record.schedule
+    elif schedule_id:
+        schedule = get_object_or_404(VaccinationSchedule, pk=schedule_id)
+        # Try to get related record
+        record = VaccinationRecord.objects.filter(schedule=schedule).first()
+    else:
+        messages.error(request, 'Invalid certificate request.')
+        return redirect('accounts:dashboard')
+    
+    # Check permissions
+    if not (request.user == schedule.child.parent or 
+            request.user.is_provider() or 
+            request.user.is_admin_user()):
+        messages.error(request, 'You do not have permission to generate this certificate.')
+        return redirect('accounts:dashboard')
+    
+    context = {
+        'schedule': schedule,
+        'record': record,
+        'child': schedule.child,
+    }
+    return render(request, 'vaccination/certificate.html', context)

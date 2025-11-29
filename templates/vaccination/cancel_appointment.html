@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Appointment - {{ appointment.child.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-x-circle"></i> Cancel Appointment
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Appointment Details -->
+                <div class="alert alert-info mb-4">
+                    <h6><i class="bi bi-info-circle"></i> Appointment Details</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Child:</strong><br>
+                            {{ appointment.child.get_full_name }}<br>
+                            <small class="text-muted">{{ appointment.child.get_age_display }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Vaccine:</strong><br>
+                            {{ appointment.vaccine_schedule.vaccine.name }}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Date:</strong><br>
+                            {{ appointment.appointment_date|date:"F d, Y" }}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Time:</strong><br>
+                            {{ appointment.get_appointment_time_display }}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Provider:</strong><br>
+                            {{ appointment.healthcare_provider.facility_name|default:appointment.healthcare_provider.get_full_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning -->
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Are you sure?</strong> This action cannot be undone. The appointment will be marked as cancelled.
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="reason" class="form-label">Reason for Cancellation <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="reason" name="reason" rows="4" 
+                                  placeholder="Please explain why you're cancelling (e.g., scheduling conflict, child unwell, etc.)" required></textarea>
+                        <div class="form-text">This helps the provider understand and plan better.</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-x-circle"></i> Yes, Cancel Appointment
+                        </button>
+                        <a href="{% url 'vaccination:appointment_detail' appointment.pk %}" 
+                           class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Back to Appointment
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

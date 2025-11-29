@@ -24,8 +24,75 @@
     </div>
 </div>
 
+<!-- 🆕 CERTIFICATE DOWNLOAD SECTION -->
+{% if completed_schedules %}
+<div class="card shadow-sm mb-4 border-primary">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-file-earmark-certificate"></i> Vaccination Certificates 
+            <span class="badge bg-light text-primary ms-2">{{ completed_schedules|length }}</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if user.is_parent %}
+            <div class="alert alert-info mb-3">
+                <i class="bi bi-info-circle"></i> Download official vaccination certificates for school, travel, or records.
+            </div>
+        {% endif %}
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Vaccine</th>
+                        <th>Date Administered</th>
+                        <th>Dose</th>
+                        <th>Provider</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in completed_schedules|slice:":10" %}
+                        <tr>
+                            <td>
+                                <strong>{{ schedule.vaccine.short_name|default:schedule.vaccine.name|slice:":2" }}</strong><br>
+                                <small class="text-muted">{{ schedule.vaccine.name }}</small>
+                            </td>
+                            <td>
+                                {{ schedule.scheduled_date|date:"M d, Y" }}
+                            </td>
+                            <td><span class="badge bg-success">Dose 1</span></td>
+                            <td>N/A</td>
+                            <td>
+                                {% if user.is_parent or user.is_provider %}
+                                    <a href="{% url 'vaccination:generate_certificate' schedule.pk %}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       target="_blank">
+                                        <i class="bi bi-download"></i> Download
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">Restricted</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if completed_schedules|length > 10 %}
+        <div class="text-center mt-3">
+            <a href="{% url 'vaccination:history' child.pk %}" class="btn btn-outline-primary">
+                View All Certificates <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 <!-- Schedule Table -->
-<div class="card shadow-sm">
+<div class="card shadow-sm mb-4">
     <div class="card-body">
         {% if schedules %}
             <div class="table-responsive">
@@ -46,9 +113,7 @@
                                 <strong>{{ schedule.vaccine.name }}</strong>
                             </td>
                             <td>
-                                <span class="badge bg-secondary">
-                                    Dose 1
-                                </span>
+                                <span class="badge bg-secondary">Dose 1</span>
                             </td>
                             <td>{{ schedule.scheduled_date|date:"M d, Y" }}</td>
                             <td>
@@ -74,6 +139,12 @@
                             </td>
                             <td>
                                 {% if schedule.status == 'completed' %}
+                                    {% if user.is_parent or user.is_provider %}
+                                        <a href="{% url 'vaccination:generate_certificate' schedule.pk %}" 
+                                           class="btn btn-sm btn-outline-success" target="_blank">
+                                            <i class="bi bi-file-earmark-certificate"></i>
+                                        </a>
+                                    {% endif %}
                                     <button class="btn btn-sm btn-outline-success" disabled>
                                         <i class="bi bi-check-circle"></i> Completed
                                     </button>
@@ -83,7 +154,6 @@
                                             <i class="bi bi-calendar-plus"></i> Book
                                         </a>
                                     {% endif %}
-                                    
                                     {% if user.is_provider %}
                                         <a href="{% url 'vaccination:add_record' schedule.pk %}" class="btn btn-sm btn-success">
                                             <i class="bi bi-plus-circle"></i> Record
@@ -124,9 +194,85 @@
     </div>
 </div>
 
+<!-- Rescheduled Appointments -->
+{% if rescheduled_appointments %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-warning bg-opacity-10 border-warning">
+        <h5 class="mb-0 text-warning">
+            <i class="bi bi-arrow-repeat"></i> Rescheduled Appointments ({{ rescheduled_appointments|length }})
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-warning">
+                    <tr>
+                        <th>Vaccine</th>
+                        <th>Original Date</th>
+                        <th>New Date</th>
+                        <th>Time</th>
+                        <th>Provider</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in rescheduled_appointments %}
+                    <tr>
+                        <td>
+                            <strong>{{ appt.vaccine_schedule.vaccine.short_name|default:appt.vaccine_schedule.vaccine.name|slice:":2" }}</strong><br>
+                            <small class="text-muted">{{ appt.vaccine_schedule.vaccine.name }}</small>
+                        </td>
+                        <td>
+                            <del class="text-muted">{{ appt.original_date|date:"M d, Y"|default:"N/A" }}</del>
+                        </td>
+                        <td>
+                            <strong class="text-warning">{{ appt.appointment_date|date:"M d, Y" }}</strong>
+                        </td>
+                        <td>{{ appt.get_appointment_time_display }}</td>
+                        <td>{{ appt.healthcare_provider.facility_name|default:appt.healthcare_provider.get_full_name|default:"N/A" }}</td>
+                        <td>
+                            {% if appt.status == 'rescheduled' %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-arrow-repeat"></i> Rescheduled
+                                </span>
+                            {% elif appt.status == 'confirmed' %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Confirmed
+                                </span>
+                            {% elif appt.status == 'cancelled' %}
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancelled
+                                </span>
+                            {% elif appt.status == 'completed' %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-check-lg"></i> Completed
+                                </span>
+                            {% elif appt.status == 'pending' %}
+                                <span class="badge bg-info text-dark">
+                                    <i class="bi bi-clock"></i> Pending
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ appt.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'vaccination:appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <!-- Upcoming Vaccinations -->
 {% if upcoming_schedules %}
-<div class="card shadow-sm mt-4">
+<div class="card shadow-sm mt-4 mb-4">
     <div class="card-header bg-info text-white">
         <h5 class="mb-0"><i class="bi bi-clock"></i> Upcoming Vaccinations</h5>
     </div>
@@ -150,7 +296,7 @@
 
 <!-- Due Vaccinations -->
 {% if due_schedules %}
-<div class="card shadow-sm mt-4">
+<div class="card shadow-sm mt-4 mb-4">
     <div class="card-header bg-warning text-dark">
         <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Due Vaccinations</h5>
     </div>
@@ -179,30 +325,6 @@
 </div>
 {% endif %}
 
-<!-- Completed Vaccinations -->
-{% if completed_schedules %}
-<div class="card shadow-sm mt-4">
-    <div class="card-header bg-success text-white">
-        <h5 class="mb-0"><i class="bi bi-check-circle"></i> Completed Vaccinations</h5>
-    </div>
-    <div class="card-body">
-        <div class="list-group">
-            {% for schedule in completed_schedules %}
-            <div class="list-group-item">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="mb-1">{{ schedule.vaccine.name }}</h6>
-                        <small class="text-muted">Completed: {{ schedule.scheduled_date|date:"M d, Y" }}</small>
-                    </div>
-                    <span class="badge bg-success">Done</span>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</div>
-{% endif %}
-
 <!-- Quick Actions -->
 <div class="row mt-4">
     <div class="col-md-6">
@@ -218,13 +340,13 @@
         </div>
     </div>
     <div class="col-md-6">
-        <div class="card border-info">
+        <div class="card border-success">
             <div class="card-body">
-                <h6 class="card-title text-info">
-                    <i class="bi bi-bell"></i> Stay Updated
+                <h6 class="card-title text-success">
+                    <i class="bi bi-download"></i> Certificates Ready
                 </h6>
-                <p class="card-text small">
-                    Keep track of your child's vaccination progress.
+                <p class="text-success fw-bold">
+                    {{ completed_schedules|length }} certificates available for download!
                 </p>
             </div>
         </div>

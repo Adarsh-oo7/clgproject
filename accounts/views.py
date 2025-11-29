@@ -15,14 +15,6 @@ def home(request):
     return render(request, 'accounts/home.html')
 
 
-# REMOVED - No need for register() view
-# def register(request):
-#     """Show registration choice page"""
-#     if request.user.is_authenticated:
-#         return redirect('accounts:dashboard')
-#     return render(request, 'accounts/register_choice.html')
-
-
 def register_parent(request):
     """Parent registration"""
     if request.user.is_authenticated:
@@ -173,7 +165,7 @@ def dashboard(request):
         # Get recent records
         recent_records = VaccinationRecord.objects.filter(
             healthcare_provider=request.user
-        ).order_by('-administered_date')[:5]
+        ).select_related('schedule__vaccine').order_by('-administered_date')[:5]
         
         context = {
             'facility_name': request.user.facility_name,
@@ -187,7 +179,7 @@ def dashboard(request):
     
     else:
         # Admin Dashboard
-        from vaccination.models import Vaccine, VaccinationSchedule
+        from vaccination.models import Vaccine
         
         total_children = Child.objects.count()
         total_vaccines = Vaccine.objects.filter(is_active=True).count()
@@ -305,22 +297,27 @@ def child_detail(request, pk):
     """View child details with upcoming vaccinations"""
     child = get_object_or_404(Child, pk=pk, parent=request.user)
     
-    # Get upcoming vaccinations
-    from vaccination.models import VaccinationSchedule, VaccinationRecord
-    
+    from vaccination.models import VaccinationSchedule, VaccinationRecord, Appointment
+
     upcoming_schedules = VaccinationSchedule.objects.filter(
         child=child,
         status__in=['upcoming', 'due', 'overdue']
     ).select_related('vaccine').order_by('scheduled_date')[:5]
-    
-    # Get recent vaccination records
+
     recent_records = VaccinationRecord.objects.filter(
         schedule__child=child
     ).select_related('schedule__vaccine').order_by('-administered_date')[:3]
-    
+
+    # Rescheduled appointments for this child
+    rescheduled_appointments = Appointment.objects.filter(
+        child=child,
+        status='rescheduled'
+    ).select_related('vaccine_schedule__vaccine', 'healthcare_provider').order_by('-appointment_date')[:5]
+
     context = {
         'child': child,
         'upcoming_schedules': upcoming_schedules,
         'recent_records': recent_records,
+        'rescheduled_appointments': rescheduled_appointments,
     }
     return render(request, 'accounts/child_detail.html', context)

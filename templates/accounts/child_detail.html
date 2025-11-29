@@ -110,7 +110,7 @@
         </div>
         
         <!-- Upcoming Vaccinations -->
-        <div class="card shadow-sm">
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-white">
                 <h5 class="mb-0">Upcoming Vaccinations</h5>
             </div>
@@ -174,6 +174,58 @@
                         {% else %}
                             Please contact your healthcare provider.
                         {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- NEW: Rescheduled Appointments -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning bg-opacity-10 border-warning">
+                <h5 class="mb-0 text-warning">
+                    <i class="bi bi-arrow-repeat"></i> Rescheduled Appointments
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if rescheduled_appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>New Date</th>
+                                    <th>New Time</th>
+                                    <th>Provider</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in rescheduled_appointments %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ appt.vaccine_schedule.vaccine.short_name }}</strong><br>
+                                        <small class="text-muted">{{ appt.vaccine_schedule.vaccine.name }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ appt.appointment_date|date:"M d, Y" }}</strong>
+                                    </td>
+                                    <td>{{ appt.get_appointment_time_display }}</td>
+                                    <td>{{ appt.healthcare_provider.facility_name|default:appt.healthcare_provider.get_full_name|default:"N/A" }}</td>
+                                    <td>
+                                        <a href="{% url 'vaccination:appointment_detail' appt.pk %}"
+                                           class="btn btn-sm btn-outline-warning">
+                                            <i class="bi bi-eye"></i> Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-check" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-2 mb-0">No rescheduled appointments</p>
                     </div>
                 {% endif %}
             </div>

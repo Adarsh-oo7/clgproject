@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Provider Dashboard - VacciCare{% endblock %}
@@ -228,15 +229,16 @@
                                             <i class="bi bi-check-circle"></i> Normal
                                         </span>
                                     {% endif %}
+                                    <div class="mt-2">
+                                        <a href="{% url 'vaccination:history' record.schedule.child.pk %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View History
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         {% endfor %}
-                    </div>
-                    <div class="mt-3 text-center">
-                        <a href="{% url 'vaccination:history' %}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-eye"></i> View All Records
-                        </a>
                     </div>
                 {% else %}
                     <div class="text-center py-5">
@@ -352,7 +354,7 @@
 
         <!-- Verification Status -->
         {% if not user.is_verified %}
-        <div class="card border-warning shadow-sm">
+        <div class="card border-warning shadow-sm mt-3">
             <div class="card-body">
                 <h6 class="card-title text-warning mb-2">
                     <i class="bi bi-exclamation-circle"></i> Pending Verification
