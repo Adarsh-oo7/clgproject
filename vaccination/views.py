@@ -162,16 +162,18 @@ def reports(request):
 
 @login_required
 def book_appointment(request, schedule_id):
-    """Book vaccination appointment with healthcare provider"""
+    """Book vaccination appointment with healthcare provider - WITH LOCATION SEARCH"""
     schedule = get_object_or_404(VaccinationSchedule, pk=schedule_id)
     
-    # Check if user is the parent
     if request.user != schedule.child.parent:
         messages.error(request, 'You can only book appointments for your own children.')
         return redirect('accounts:dashboard')
     
+    # 🆕 NEW: Get location from GET or POST
+    location_search = request.GET.get('location', '').strip() or request.POST.get('location_search', '').strip()
+    
     if request.method == 'POST':
-        form = AppointmentBookingForm(request.POST, child=schedule.child)
+        form = AppointmentBookingForm(request.POST, child=schedule.child, location=location_search)
         if form.is_valid():
             appointment = form.save(commit=False)
             appointment.child = schedule.child
@@ -180,15 +182,16 @@ def book_appointment(request, schedule_id):
             appointment.status = 'pending'
             appointment.save()
             
-            messages.success(request, 'Appointment booked successfully with healthcare provider!')
+            messages.success(request, 'Appointment booked successfully!')
             return redirect('vaccination:appointment_detail', pk=appointment.pk)
     else:
-        form = AppointmentBookingForm(child=schedule.child)
+        form = AppointmentBookingForm(child=schedule.child, location=location_search)
     
     context = {
         'form': form,
         'schedule': schedule,
-        'child': schedule.child
+        'child': schedule.child,
+        'location_search': location_search,  # 🆕 NEW
     }
     return render(request, 'vaccination/book_appointment.html', context)
 

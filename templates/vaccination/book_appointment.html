@@ -17,10 +17,55 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
+        <!-- 🆕 NEW: Location Search Card -->
+        <div class="card shadow-sm mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-geo-alt-fill"></i> Find Providers Near You
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{% url 'vaccination:book_appointment' schedule.pk %}">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" 
+                               name="location" 
+                               class="form-control" 
+                               placeholder="Search by city, area, or pincode (e.g., Thiruvananthapuram, Kerala)"
+                               value="{{ location_search }}"
+                               id="location-search-input">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        {% if location_search %}
+                        <a href="{% url 'vaccination:book_appointment' schedule.pk %}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Clear
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+                {% if location_search %}
+                <div class="alert alert-info mt-3 mb-0">
+                    <i class="bi bi-info-circle"></i> 
+                    Showing providers in: <strong>{{ location_search }}</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Booking Form Card -->
         <div class="card shadow">
             <div class="card-body p-4">
                 <form method="post">
                     {% csrf_token %}
+                    
+                    <!-- 🆕 Hidden field to preserve location search -->
+                    {% if location_search %}
+                    <input type="hidden" name="location_search" value="{{ location_search }}">
+                    {% endif %}
                     
                     <div class="mb-3">
                         <label for="{{ form.healthcare_provider.id_for_label }}" class="form-label">

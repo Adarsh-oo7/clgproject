@@ -1,5 +1,6 @@
 from django import forms
 from datetime import date
+from django.db.models import Q
 from .models import VaccinationRecord, VaccinationSchedule, Appointment
 from accounts.models import CustomUser
 
@@ -125,7 +126,7 @@ class ScheduleFilterForm(forms.Form):
 
 
 class AppointmentBookingForm(forms.ModelForm):
-    """Form for booking vaccination appointments"""
+    """Form for booking vaccination appointments with location search"""
     
     class Meta:
         model = Appointment
@@ -183,17 +184,34 @@ class AppointmentBookingForm(forms.ModelForm):
     
     def __init__(self, *args, **kwargs):
         child = kwargs.pop('child', None)
+        location = kwargs.pop('location', None)
         super().__init__(*args, **kwargs)
         
-        # Filter only verified and active healthcare providers
-        self.fields['healthcare_provider'].queryset = CustomUser.objects.filter(
+        # Start with verified providers
+        providers = CustomUser.objects.filter(
             role='provider',
             is_active=True,
-            is_verified=True  # Only show verified providers
-        ).select_related()
+            is_verified=True
+        )
+        
+        # 🔧 FIXED: Use only fields that exist in CustomUser model
+        if location and location.strip():
+            providers = providers.filter(
+                Q(address__icontains=location) |
+                Q(facility_name__icontains=location) |
+                Q(facility_address__icontains=location) |
+                Q(specialization__icontains=location) |
+                Q(first_name__icontains=location) |
+                Q(last_name__icontains=location)
+            )
+        
+        self.fields['healthcare_provider'].queryset = providers.select_related()
         
         # Add help text
-        self.fields['healthcare_provider'].help_text = "Select a verified healthcare provider"
+        if location:
+            self.fields['healthcare_provider'].help_text = f"Showing providers matching: {location}"
+        else:
+            self.fields['healthcare_provider'].help_text = "Select a verified healthcare provider"
         
         # Make clinic fields optional
         self.fields['clinic_name'].required = False
@@ -211,13 +229,4 @@ class AppointmentBookingForm(forms.ModelForm):
     def clean(self):
         """Validate the entire form"""
         cleaned_data = super().clean()
-        healthcare_provider = cleaned_data.get('healthcare_provider')
-        appointment_date = cleaned_data.get('appointment_date')
-        
-        # Check if provider has capacity on that date
-        if healthcare_provider and appointment_date:
-            from .models import Appointment as AppointmentModel
-            # You can add custom validation here if needed
-            pass
-        
         return cleaned_data
